@@ -53,6 +53,11 @@ select,input:not([type]){font:inherit;background:var(--soft);color:var(--txt);bo
 #picker{display:flex;flex-wrap:wrap;gap:14px;align-items:center;width:100%}
 #black{width:180px;appearance:none;height:14px;border-radius:7px;background:linear-gradient(90deg,var(--pure,#fff),#000)}
 #black::-webkit-slider-thumb{appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid #000}
+.row>.step{background:color-mix(in srgb,var(--c) 22%,#0e131b);border-color:color-mix(in srgb,var(--c) 45%,#0e131b)}
+.row>.step:nth-child(4n+1){background:color-mix(in srgb,var(--c) 38%,#0e131b)}
+.row>.step[aria-pressed=true]{background:var(--c);border-color:#fff}
+.row{color:var(--txt)}.row::before{content:none}
+.mix div{border:0;background:var(--c);color:var(--t,#001318)}.mix input{accent-color:var(--t,#001318)}
 </style>
 <link rel="icon" href="icon.svg">
 <link rel="apple-touch-icon" href="icon-192.png">

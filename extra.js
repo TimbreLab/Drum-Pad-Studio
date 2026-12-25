@@ -40,7 +40,7 @@ $('play').addEventListener('click',()=>window.started=false);
 
 // Mixer
 const mx=panel('Mixer','');mx.className='mix';
-function mixer(){mx.replaceChildren(...cfg.map((c,i)=>{const d=document.createElement('div');d.style.setProperty('--c',c.color);
+function mixer(){mx.replaceChildren(...cfg.map((c,i)=>{const d=document.createElement('div');paint(d,c.color);
  d.innerHTML=`<span></span><input type="range" min="0" max="1.5" step=".05" value="${c.vol}" aria-label="Volume"><label><input type="checkbox" ${c.mute?'checked':''}> M</label><label><input type="checkbox" ${c.solo?'checked':''}> S</label>`;
  d.firstChild.textContent=c.name;const[v,m,s]=d.querySelectorAll('input');
  d.oninput=()=>{c.vol=+v.value;c.mute=m.checked;c.solo=s.checked;if(ctx)cfg.forEach((_,k)=>route(k));keep(i);if(i===sel)show()};return d}))}
@@ -110,7 +110,7 @@ function wheel(){const g=$('wheel').getContext('2d'),im=g.createImageData(340,34
  g.lineWidth=5;g.strokeStyle=v>.5?'#000':'#fff';g.beginPath();g.arc(x,y,10,0,7);g.stroke();$('black').style.setProperty('--pure',hex(rgb(H,S,1)))}
 window.syncPicker=c=>{const n=parseInt(c.slice(1),16),r=n>>16,g=n>>8&255,b=n&255,M=Math.max(r,g,b),d=M-Math.min(r,g,b);
  if(M){S=d/M;if(d)H=60*(M===r?((g-b)/d+6)%6:M===g?(b-r)/d+2:(r-g)/d+4)}$('black').value=1-M/255;wheel()};
-const pick=()=>{pc.value=hex(rgb(H,S,1-$('black').value));pc.dispatchEvent(new Event('input'));wheel()};
+const pick=()=>{pc.value=hex(rgb(H,S,1-$('black').value));pc.dispatchEvent(new Event('input'));wheel();if(mx.parentNode.open)mixer()};
 const at=e=>{const b=$('wheel').getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2;H=(Math.atan2(y,x)*180/Math.PI+360)%360;S=Math.min(1,Math.hypot(x,y)/(b.width/2));pick()};
 $('wheel').onpointerdown=e=>{$('wheel').setPointerCapture(e.pointerId);at(e)};
 $('wheel').onpointermove=e=>{if(e.buttons)at(e)};

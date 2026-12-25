@@ -37,8 +37,8 @@ let prev;$('pv2').onclick=()=>{audio();const b=edited();if(!b)return say('Nada p
 $('ap').onclick=async()=>{audio();const b=edited(),i=sel;if(!b)return say('Nada para salvar.');stop(i);cfg[i].file=wav(b);await decode(i);keep(i);extra(cfg[i]);$('fi').value=$('fo').value=0;$('no').checked=$('re').checked=false;say('Edição salva.')};
 $('ex').onclick=()=>{const f=cfg[sel].file;if(!f)return say('Este pad não tem sample.');const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name||cfg[sel].name+'.wav';a.click()};
 const say=m=>$('st').textContent=m;
-const label=i=>{pads[i].style.setProperty('--c',cfg[i].color);$('seq').children[i].style.setProperty('--c',cfg[i].color);pads[i].firstChild.textContent=cfg[i].name;$('seq').children[i].firstChild.textContent=cfg[i].name};
-function show(){const c=cfg[sel];extra(c);$('pn').value=c.name;$('pv').value=c.vol;$('pp').value=c.pan;$('pr').value=c.rate;$('pm').checked=c.mute;$('pl').checked=c.loop;$('pc').value=c.color;$('ps').checked=c.solo;[['lp','lp'],['hp','hp'],['dr','drive'],['dl','delay'],['rv','rev']].forEach(([id,k])=>$(id).value=c[k])}
+const label=i=>{paint(pads[i],cfg[i].color);document.querySelectorAll('.alt').forEach((e,k)=>{if((k+16)%16===i)paint(e,cfg[i].color)});$('seq').children[i].style.setProperty('--c',cfg[i].color);pads[i].firstChild.textContent=cfg[i].name;$('seq').children[i].firstChild.textContent=cfg[i].name};
+function show(){const c=cfg[sel];extra(c);$('pn').value=c.name;$('pv').value=c.vol;$('pp').value=c.pan;$('pr').value=c.rate;$('pm').checked=c.mute;$('pl').checked=c.loop;$('pc').value=c.color;window.syncPicker?.(c.color);$('ps').checked=c.solo;[['lp','lp'],['hp','hp'],['dr','drive'],['dl','delay'],['rv','rev']].forEach(([id,k])=>$(id).value=c[k])}
 const store=mode=>db.transaction('pads',mode).objectStore('pads');
 function keep(i){if(db)store('readwrite').put(cfg[i],i).onerror=()=>say('Não foi possível salvar.')}
 let fx;

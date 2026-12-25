@@ -46,6 +46,13 @@ summary{cursor:pointer;font-size:18px}details .bar{margin:12px 0 0}
 select,input:not([type]){font:inherit;background:var(--soft);color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:4px}
 .mix{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:12px}
 .mix div{border-top:3px solid var(--c);background:var(--soft);padding:6px;border-radius:6px}.mix span{display:block}.mix input[type=range]{width:100%}.mix label{margin-right:10px}
+.pad,.pad:hover{background:var(--c);border-color:var(--c);color:var(--t,#001318)}
+.pad small,.pad.hit,.pad.hit small{color:var(--t,#001318)}
+.pad.hit{background:var(--c);filter:brightness(1.35);transform:scale(.96);box-shadow:0 0 26px var(--c)}
+#wheel{width:170px;height:170px;border-radius:50%;touch-action:none;cursor:crosshair}
+#picker{display:flex;flex-wrap:wrap;gap:14px;align-items:center;width:100%}
+#black{width:180px;appearance:none;height:14px;border-radius:7px;background:linear-gradient(90deg,var(--pure,#fff),#000)}
+#black::-webkit-slider-thumb{appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid #000}
 </style>
 <link rel="icon" href="icon.svg">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -94,8 +101,10 @@ const kit=[
  t=>tone(t,2000,100,.3,.3,'square')
 ];
 const PAL=['#ff4d5e','#ff8a3d','#ffc233','#e8f043','#8ee84a','#3ddc84','#2ee6c5','#22e4ff','#3fa9ff','#5b7cff','#8b6bff','#b95cff','#e64fe0','#ff4fa8','#ff7b86','#c9d6e8'];
+const ink=c=>{const n=parseInt(c.slice(1),16);return .3*(n>>16)+.59*(n>>8&255)+.11*(n&255)>110?'#001318':'#fff'};
+const paint=(e,c)=>{e.style.setProperty('--c',c);e.style.setProperty('--t',ink(c))};
 const pads=names.map((n,i)=>{
- const b=document.createElement('button');b.className='pad';b.style.setProperty('--c',PAL[i]);b.innerHTML=n+'<small>'+keys[i].toUpperCase()+'</small>';
+ const b=document.createElement('button');b.className='pad';paint(b,PAL[i]);b.innerHTML=n+'<small>'+keys[i].toUpperCase()+'</small>';
  b.onpointerdown=()=>hit(i);b.onclick=e=>{if(!e.detail)hit(i)};$('pads').append(b);return b});
 function flash(i){pads[i].classList.add('hit');setTimeout(()=>pads[i].classList.remove('hit'),110)}
 function hit(i){audio();kit[i](ctx.currentTime);flash(i)}

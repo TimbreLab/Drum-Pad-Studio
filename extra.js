@@ -9,7 +9,7 @@ const down=(blob,name)=>{const a=document.createElement('a');a.href=URL.createOb
 const tools=document.createElement('div');tools.className='bar';
 tools.innerHTML='<label>Grade <select id="gr"><option>16</option><option>32</option><option>64</option></select></label>';$('pads').before(tools);
 $('gr').onchange=()=>{const n=+$('gr').value;$('pads').querySelectorAll('.alt').forEach(e=>e.remove());$('pads').classList.toggle('dense',n>16);
- for(let j=16;j<n;j++){const i=j%16,g=j/16|0,b=btn('',null);b.className='pad alt';b.style.setProperty('--c',cfg[i].color);
+ for(let j=16;j<n;j++){const i=j%16,g=j/16|0,b=btn('',null);b.className='pad alt';paint(b,cfg[i].color);
   b.innerHTML=cfg[i].name+'<small>'+['','B','C','D'][g]+'</small>';
   b.onpointerdown=()=>{audio();tune=[1,1.335,.75,2][g];kit[i](ctx.currentTime);tune=1;b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),110)};
   b.onclick=e=>{if(!e.detail)b.onpointerdown()};$('pads').append(b)}};
@@ -95,3 +95,24 @@ $('mx2').onclick=()=>{save();const L=len(),ev=[];let base=0;
 window.toMp3=a=>{if(!window.lamejs)return null;const ch=Math.min(2,a.numberOfChannels),enc=new lamejs.Mp3Encoder(ch,a.sampleRate,192),parts=[];
  const d=[...Array(ch)].map((_,c)=>Int16Array.from(a.getChannelData(c),v=>Math.max(-1,Math.min(1,v))*32767));
  for(let i=0;i<d[0].length;i+=1152)parts.push(enc.encodeBuffer(...d.map(x=>x.subarray(i,i+1152))));parts.push(enc.flush());return new Blob(parts,{type:'audio/mpeg'})};
+
+// Seletor de cor: roda de cores + fader de preto
+const pc=$('pc');pc.parentNode.hidden=true;
+const pk=document.createElement('div');pk.id='picker';
+pk.innerHTML='<span>Cor do pad</span><canvas id="wheel" width="340" height="340" aria-label="Roda de cores"></canvas><label>Preto <input type="range" id="black" min="0" max="1" step=".01" value="0"></label>';
+pc.parentNode.after(pk);
+let H=0,S=0;
+const rgb=(h,s,v)=>[5,3,1].map(n=>{const k=(n+h/60)%6;return Math.round(255*v*(1-s*Math.max(0,Math.min(k,4-k,1))))});
+const hex=a=>'#'+a.map(x=>x.toString(16).padStart(2,'0')).join('');
+function wheel(){const g=$('wheel').getContext('2d'),im=g.createImageData(340,340),v=1-$('black').value;
+ for(let y=0;y<340;y++)for(let x=0;x<340;x++){const dx=x-170,dy=y-170,r=Math.hypot(dx,dy)/170;if(r<=1)im.data.set([...rgb((Math.atan2(dy,dx)*180/Math.PI+360)%360,r,v),255],(y*340+x)*4)}
+ g.putImageData(im,0,0);const a=H*Math.PI/180,x=170+Math.cos(a)*S*162,y=170+Math.sin(a)*S*162;
+ g.lineWidth=5;g.strokeStyle=v>.5?'#000':'#fff';g.beginPath();g.arc(x,y,10,0,7);g.stroke();$('black').style.setProperty('--pure',hex(rgb(H,S,1)))}
+window.syncPicker=c=>{const n=parseInt(c.slice(1),16),r=n>>16,g=n>>8&255,b=n&255,M=Math.max(r,g,b),d=M-Math.min(r,g,b);
+ if(M){S=d/M;if(d)H=60*(M===r?((g-b)/d+6)%6:M===g?(b-r)/d+2:(r-g)/d+4)}$('black').value=1-M/255;wheel()};
+const pick=()=>{pc.value=hex(rgb(H,S,1-$('black').value));pc.dispatchEvent(new Event('input'));wheel()};
+const at=e=>{const b=$('wheel').getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2;H=(Math.atan2(y,x)*180/Math.PI+360)%360;S=Math.min(1,Math.hypot(x,y)/(b.width/2));pick()};
+$('wheel').onpointerdown=e=>{$('wheel').setPointerCapture(e.pointerId);at(e)};
+$('wheel').onpointermove=e=>{if(e.buttons)at(e)};
+$('black').oninput=pick;
+syncPicker(cfg[sel].color);

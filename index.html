@@ -207,7 +207,8 @@ $('vol').oninput=()=>{if(out)out.gain.value=+$('vol').value};
 <script src="https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.0/lame.min.js"></script>
 <script>
 // Ajustes por pad, importação de samples, MIDI e gravação em WAV
-const cfg=names.map((n,i)=>({name:n,vol:1,pan:0,rate:1,mute:false,loop:false,file:null,solo:false,color:PAL[i],lp:20000,hp:20,drive:0,delay:0,rev:[.08,.4,.35,.1,.15,.45,.3,.3,.25,.12,.15,.2,.25,.3,.4,.3][i]}));
+const REV=[.08,.4,.35,.1,.15,.45,.3,.3,.25,.12,.15,.2,.25,.3,.4,.3];
+const cfg=names.map((n,i)=>({name:n,vol:1,pan:0,rate:1,mute:false,loop:false,file:null,solo:false,color:PAL[i],lp:20000,hp:20,drive:0,delay:0,rev:REV[i]}));
 const buf=[],bus=[],live=[];let sel=0,db,rec;
 const card=document.createElement('div');card.className='card bar';
 card.innerHTML=`<label>Pad <input id="pn" size="10"></label><label>Importar som <input type="file" id="pf" accept=".wav,.mp3,.ogg,audio/*"></label>
@@ -427,8 +428,8 @@ const TONS=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 const FX=[['Subida','Sinos','Harpa','Impacto'],['Descida','Sino grave','Harpa menor','Sub grave'],['Swell longo','Sino alto','Chuva','Vento']];
 const isPad=p=>p>=16&&p%16<12;
 const base=p=>{const b=(p/16|0)-1,i=p%16;return{name:i<12?'Pad '+TONS[i]+['','m',' ✨'][b]:FX[b][i-12],color:i<12?PAL[i]:'#c9d6e8',src:isPad(p)?'pad':'fx',rate:1,vol:1}};
-const info=p=>{const c=cfg[p%16],a=alts[p]||{};if(p<16)return{name:c.name,color:c.color,src:c.src??p,rate:c.rate,vol:c.vol};
- const d=base(p);return{name:a.name??d.name,color:a.color??d.color,src:a.src??d.src,rate:a.rate??1,vol:a.vol??1}};
+const info=p=>{const c=cfg[p%16],a=alts[p]||{};if(p<16)return{name:c.name,color:c.color,src:c.src??p,rate:c.rate,vol:c.vol,rev:c.rev};
+ const d=base(p);return{name:a.name??d.name,color:a.color??d.color,src:a.src??d.src,rate:a.rate??1,vol:a.vol??1,rev:a.rev??(d.src==='pad'?.8:.5)}};
 
 // Pad contínuo: toque liga, toque de novo desliga, outro pad faz a transição suave
 let drone=null,hall,hallOut;
@@ -437,7 +438,7 @@ function sala(){if(hall&&hallOut===out)return hall;const n=ctx.sampleRate*4,b=ct
  hall=ctx.createConvolver();hall.buffer=b;hall.connect(out);hallOut=out;return hall}
 const hz=n=>261.63*2**(n/12);
 function voice(f,t,dur,g,type,dest){const o=ctx.createOscillator(),a=ctx.createGain();o.type=type;o.frequency.value=f;a.gain.setValueAtTime(.001,t);a.gain.exponentialRampToValueAtTime(g,t+.02);a.gain.exponentialRampToValueAtTime(.001,t+dur);
- o.connect(a);a.connect(dest);a.connect(sala());o.start(t);o.stop(t+dur)}
+ o.connect(a);a.connect(dest);o.start(t);o.stop(t+dur)}
 function glow(){$('pads').querySelectorAll('.pad').forEach((b,p)=>b.classList.toggle('on',drone?.p===p));
  document.querySelectorAll('#pages button').forEach(b=>b.classList.toggle('on',drone?.p===+b.dataset.p));if($('ps3'))$('ps3').hidden=!drone}
 function dropPad(){if(!drone)return;const{g,nodes}=drone,t=ctx.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+3);nodes.forEach(n=>n.stop(t+3.1));drone=null;glow()}
@@ -446,11 +447,12 @@ function startPad(p){const d=info(p),t=ctx.currentTime,g=ctx.createGain(),nodes=
  if(altBuf[p]){const x=ctx.createBufferSource();x.buffer=altBuf[p];x.loop=true;x.playbackRate.value=d.rate;x.connect(g);x.start();nodes.push(x)}
  else{const bank=(p/16|0)-1,root=p%16-(p%16>6?12:0),lp=ctx.createBiquadFilter(),lfo=ctx.createOscillator(),depth=ctx.createGain(),send=ctx.createGain();
   lp.type='lowpass';lp.frequency.value=bank===2?2600:1100;lfo.frequency.value=.08;depth.gain.value=bank===2?900:350;lfo.connect(depth);depth.connect(lp.frequency);lfo.start();nodes.push(lfo);
-  lp.connect(g);send.gain.value=.8;g.connect(send);send.connect(sala());
+  lp.connect(g);send.gain.value=d.rev;g.connect(send);send.connect(sala());
   const notes=[[-12,.07],[0,.05],[7,.04],[12,.035],[bank===1?15:16,.022]];if(bank===2)notes.push([19,.025],[24,.02]);
   for(const[n,v]of notes)for(const det of[-7,7]){const o=ctx.createOscillator(),a=ctx.createGain();o.type=n<0?'triangle':'sawtooth';o.frequency.value=hz(root+n)*d.rate;o.detune.value=det;a.gain.value=v;o.connect(a);a.connect(lp);o.start();nodes.push(o)}}
  drone={p,g,nodes};glow()}
-function effect(p){const d=info(p),b=(p/16|0)-1,i=p%16-12,t=ctx.currentTime,g=ctx.createGain();g.gain.value=d.vol;g.connect(out);
+const wet=(node,v)=>{const a=ctx.createGain();a.gain.value=v;node.connect(a);a.connect(sala())};
+function effect(p){const d=info(p),b=(p/16|0)-1,i=p%16-12,t=ctx.currentTime,g=ctx.createGain();g.gain.value=d.vol;g.connect(out);wet(g,d.rev);
  const m=out,tn=tune,bell=(n,at,len,v=.2)=>{voice(hz(n)*d.rate,at,len,v,'sine',g);voice(hz(n)*2.76*d.rate,at,len/2,v/4,'sine',g)};
  out=g;tune=d.rate;
  try{const k=b*4+i;
@@ -475,9 +477,9 @@ function play(p){
  if(p<16)return hit(p);
  audio();const d=info(p),b=$('pads').children[p];
  if(d.src==='pad')return drone?.p===p?dropPad():startPad(p);
- if(altBuf[p]){const x=ctx.createBufferSource(),g=ctx.createGain();x.buffer=altBuf[p];x.playbackRate.value=d.rate;g.gain.value=d.vol;x.connect(g);g.connect(out);x.start()}
+ if(altBuf[p]){const x=ctx.createBufferSource(),g=ctx.createGain();x.buffer=altBuf[p];x.playbackRate.value=d.rate;g.gain.value=d.vol;x.connect(g);g.connect(out);wet(g,d.rev);x.start()}
  else if(d.src==='fx')effect(p);
- else{const tn=tune;tune=d.rate/cfg[d.src].rate;kit[d.src](ctx.currentTime,d.vol);tune=tn}
+ else{const g=ctx.createGain(),m=out,tn=tune;g.gain.value=d.vol;g.connect(out);wet(g,d.rev);out=g;tune=d.rate;synths[d.src](ctx.currentTime);out=m;tune=tn}
  b?.classList.add('hit');setTimeout(()=>b?.classList.remove('hit'),110)}
 
 $('gr').addEventListener('change',()=>{$('pads').querySelectorAll('.alt').forEach(b=>{const p=all$().indexOf(b);b.onpointerdown=()=>play(p);b.onclick=e=>{if(!e.detail)play(p)}});refresh()});
@@ -496,20 +498,22 @@ dlg.innerHTML=`<strong tabindex="-1" autofocus>Editar pad</strong>
 <label>Ou importar <input type="file" id="df" accept="audio/*"></label>
 <label>Volume <input type="range" id="dv" min="0" max="1.5" step=".05"></label>
 <label>Tom <input type="range" id="dr2" min=".5" max="2" step=".005"></label>
+<label>Reverb <output id="drvv"></output><input type="range" id="drv" min="0" max="1" step=".05"></label>
 <div class="bar"><button id="dok">Salvar</button><button id="dx">Cancelar</button><button id="dz">Restaurar padrão</button></div><span id="de" role="status"></span>`;
 document.body.append(dlg);
 let cur2=0;
 function edit(p){cur2=p;const d=info(p),own=p<16?cfg[p].file:altBuf[p];
  const orig=p>15?base(p).src:null;$('ds').replaceChildren(...(own?[new Option('Som importado','file')]:[]),...(orig?[new Option(orig==='pad'?'Pad contínuo original':'Efeito original',orig)]:[]),...synthNames.map((n,i)=>new Option(n,i)));
- $('ds').value=own?'file':d.src;$('dn').value=d.name;$('dk').value=keyOf(p).toUpperCase();$('dc').value=d.color;$('dv').value=d.vol;$('dr2').value=d.rate;$('df').value='';$('de').textContent='';dlg.showModal()}
+ $('ds').value=own?'file':d.src;$('dn').value=d.name;$('dk').value=keyOf(p).toUpperCase();$('dc').value=d.color;$('dv').value=d.vol;$('dr2').value=d.rate;$('drv').value=d.rev;$('drv').oninput();$('df').value='';$('de').textContent='';dlg.showModal()}
 $('dk').onkeydown=e=>{if(['Tab','Escape','Enter'].includes(e.key))return;e.preventDefault();
  if(['Backspace','Delete'].includes(e.key))$('dk').value='';else if(e.key.length===1&&e.key!==' ')$('dk').value=e.key.toUpperCase()};
+$('drv').oninput=()=>$('drvv').textContent=Math.round($('drv').value*100)+'%';
 const altStore=m=>adb.transaction('s',m).objectStore('s');
 $('dok').onclick=async()=>{const p=cur2,f=$('df').files[0],v=$('ds').value,k=$('dk').value.toLowerCase();audio();if(drone?.p===p)dropPad();
  let novo;if(f)try{novo=await ctx.decodeAudioData(await f.arrayBuffer())}catch(x){$('de').textContent='Arquivo de áudio não reconhecido.';return}
  if(k)for(let q=0;q<64;q++)if(q!==p&&keyOf(q)===k)tecla[q]='';
  tecla[p]=k;put('teclas',tecla);
- const data={name:$('dn').value.trim()||synthNames[p%16],color:$('dc').value,vol:+$('dv').value,rate:+$('dr2').value};
+ const data={name:$('dn').value.trim()||synthNames[p%16],color:$('dc').value,vol:+$('dv').value,rate:+$('dr2').value,rev:+$('drv').value};
  if(p<16){stop(p);Object.assign(cfg[p],data);
   if(f){cfg[p].file=f;buf[p]=novo}else if(v!=='file'){cfg[p].src=+v;cfg[p].file=null;buf[p]=null}
   route(p);keep(p);label(p);if(sel===p)show()}
@@ -519,7 +523,7 @@ $('dok').onclick=async()=>{const p=cur2,f=$('df').files[0],v=$('ds').value,k=$('
  dlg.close()};
 $('dx').onclick=()=>dlg.close();
 $('dz').onclick=()=>{const p=cur2,i=p%16;delete tecla[p];put('teclas',tecla);
- if(p<16){stop(p);Object.assign(cfg[p],{name:synthNames[p],color:PAL[p],src:p,file:null,vol:1,rate:1});buf[p]=null;route(p);keep(p);label(p);if(sel===p)show()}
+ if(p<16){stop(p);Object.assign(cfg[p],{name:synthNames[p],color:PAL[p],src:p,file:null,vol:1,rate:1,rev:REV[p]});buf[p]=null;route(p);keep(p);label(p);if(sel===p)show()}
  else{if(drone?.p===p)dropPad();delete alts[p];delete altBuf[p];put('alts',alts);if(adb)altStore('readwrite').delete(p);refresh()}
  audio();dlg.close()};
 

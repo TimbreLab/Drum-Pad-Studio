@@ -68,7 +68,24 @@ dialog input[type=file]{max-width:220px}dialog .bar{margin:14px 0 0}dialog butto
 body.studio main>:not(h1,nav,#pads,.tools,.transport,#pick){display:none}
 body.studio #pick{display:flex}body.studio #pads .pad.off{display:none}
 body.studio #pads:not(:has(.pad:not(.off)))::after{content:"Escolha abaixo os pads que quer usar.";grid-column:1/-1}
-body.studio main>p[role=status]{display:block}</style>
+body.studio main>p[role=status]{display:block}@media(pointer:coarse){
+dialog label:has(#dk){display:none}
+dialog{width:min(460px,94vw);max-height:90vh;max-height:90dvh;overflow:auto;overscroll-behavior:contain}
+dialog label{flex-direction:column;align-items:stretch;gap:4px}
+dialog input,dialog select{font-size:16px;min-height:44px;width:100%;max-width:100%}
+dialog .bar{position:sticky;bottom:-18px;background:#0e131b;padding:10px 0;gap:8px}dialog .bar button{flex:1 1 40%;min-height:44px}
+button,nav a,summary,select{min-height:44px}nav a{display:flex;align-items:center}
+input:not([type=range],[type=checkbox],[type=file],[type=color]){font-size:16px}
+input[type=range]{height:32px}input[type=checkbox]{width:22px;height:22px;vertical-align:middle}
+.step{min-height:36px}
+#pads .pad{min-height:0;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;font-size:clamp(13px,3.6vw,22px)}
+#pads.dense .pad{font-size:12px}}
+@media(max-width:560px){
+body{padding:12px 8px}h1 img{max-width:100%;height:auto}nav{flex-wrap:wrap}nav>*{flex:1;justify-content:center}
+.card{padding:10px}#pads{gap:8px}
+.bar label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;width:100%}.bar label input[type=range]{flex:1}}
+@media(pointer:coarse) and (orientation:landscape){#pads .pad{aspect-ratio:auto;height:max(56px,calc((100vh - 150px)/4));height:max(56px,calc((100dvh - 150px)/4))}}
+</style>
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTUiIGZpbGw9IiMwZTEzMWIiLz48ZyBmaWxsPSJub25lIiBzdHJva2U9IiMyMmU0ZmYiIHN0cm9rZS13aWR0aD0iMy41Ij48Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIyMyIvPjxyZWN0IHg9IjIwIiB5PSIyMCIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEwIiByeD0iMi41IiBzdHJva2Utd2lkdGg9IjMiLz48cmVjdCB4PSIzNCIgeT0iMjAiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxMCIgcng9IjIuNSIgc3Ryb2tlLXdpZHRoPSIzIiBmaWxsPSIjMjJlNGZmIi8+PHJlY3QgeD0iMjAiIHk9IjM0IiB3aWR0aD0iMTAiIGhlaWdodD0iMTAiIHJ4PSIyLjUiIHN0cm9rZS13aWR0aD0iMyIvPjxyZWN0IHg9IjM0IiB5PSIzNCIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEwIiByeD0iMi41IiBzdHJva2Utd2lkdGg9IjMiLz48L2c+PC9zdmc+">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#07090d">
@@ -370,7 +387,7 @@ const info=p=>{const i=p%16,a=alts[p]||{},c=cfg[i];return p<16?{name:c.name,colo
  :{name:a.name??c.name,color:a.color??c.color,src:a.src??i,rate:a.rate??mult[p/16|0],vol:a.vol??1}};
 
 window.refresh=()=>{all$().forEach((b,p)=>{const d=info(p),s=document.createElement('small');paint(b,d.color);
-  s.textContent=keyOf(p).toUpperCase()||(p<16?'':['','B','C','D'][p/16|0]);b.replaceChildren(d.name,s);b.classList.toggle('off',!chosen.includes(p))});
+  const touch=matchMedia('(pointer:coarse)').matches;s.textContent=(!touch&&keyOf(p).toUpperCase())||(p<16?'':['','B','C','D'][p/16|0]);b.replaceChildren(d.name,s);b.classList.toggle('off',!chosen.includes(p))});
  $('pick').querySelectorAll('[data-p]').forEach(e=>e.remove());
  all$().forEach((_,p)=>{const d=info(p),b=btn(d.name+(p<16?'':' '+['','B','C','D'][p/16|0]),()=>{chosen=chosen.includes(p)?chosen.filter(x=>x!==p):[...chosen,p];put('studio',chosen);refresh()});
   b.dataset.p=p;paint(b,d.color);b.setAttribute('aria-pressed',chosen.includes(p));$('pick').append(b)})};
@@ -390,7 +407,7 @@ onkeydown=e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||dlg.open||e.target.ma
 
 // Janela de edição
 const dlg=document.createElement('dialog');
-dlg.innerHTML=`<strong>Editar pad</strong>
+dlg.innerHTML=`<strong tabindex="-1" autofocus>Editar pad</strong>
 <label>Nome <input id="dn" size="16" maxlength="20"></label>
 <label>Tecla <input id="dk" size="4" readonly placeholder="aperte"></label>
 <label>Cor <input type="color" id="dc"></label>

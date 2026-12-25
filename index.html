@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Drum Pad Studio</title>
+<meta name="claude:search" content="Drum machine no navegador com oito pads e um sequenciador de 16 passos. Toque pelo toque ou teclado, programe uma batida e ajuste andamento e volume.">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#07090d;--card:#0e131b;--soft:#161d29;--line:#253043;--txt:#e6f6ff;--mut:#8193a8;--ac:#22e4ff;--on:#001318;background:var(--bg)}
+*{box-sizing:border-box}
+body{margin:0;color:var(--txt);background:var(--bg) linear-gradient(color-mix(in srgb,var(--ac) 4%,transparent) 1px,transparent 1px) 0 0/100% 32px;font:600 16px/1.4 Rajdhani,system-ui,sans-serif;padding:24px 16px}
+main{max-width:980px;margin:auto}
+h1{font:700 24px Orbitron,Rajdhani,sans-serif;margin:0 0 16px;text-shadow:0 0 18px color-mix(in srgb,var(--ac) 60%,transparent)}
+.card{background:linear-gradient(160deg,#121925,#0a0e15);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px;box-shadow:0 0 0 1px #000,0 18px 40px #0008,inset 0 1px 0 #ffffff12}
+button{font:inherit;color:var(--txt);background:var(--soft);border:1px solid var(--line);border-radius:8px;cursor:pointer;touch-action:manipulation}
+button:hover{border-color:var(--ac);box-shadow:0 0 14px color-mix(in srgb,var(--ac) 33%,transparent)}
+:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+#pads{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.pad{aspect-ratio:1;border-radius:12px;font-weight:700;overflow-wrap:anywhere;padding:4px}
+.pad small{display:block;color:var(--mut);font:500 12px Orbitron,sans-serif}
+.pad.hit,.pad.hit small{background:var(--ac);color:var(--on)}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:0 0 14px}
+.bar button{padding:9px 18px}
+#play{background:var(--ac);border-color:var(--ac);color:var(--on);box-shadow:0 0 18px color-mix(in srgb,var(--ac) 40%,transparent)}
+output{font-family:Orbitron,sans-serif}
+input[type=range]{accent-color:var(--ac);vertical-align:middle;width:120px}
+#seq{overflow-x:auto}
+.row{display:grid;grid-template-columns:68px repeat(16,minmax(24px,1fr));gap:3px;margin:3px 0;min-width:530px;align-items:center;font-size:13px;color:var(--mut)}
+.step{height:28px;padding:0;border-radius:4px}
+.step:nth-child(4n+2){background:var(--line)}
+.step[aria-pressed=true]{background:var(--ac);box-shadow:0 0 8px var(--ac)}
+.step.now{outline:2px solid var(--txt);outline-offset:-2px}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+</head>
+<body>
+<main>
+<h1><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="40" height="40" aria-hidden="true" style="vertical-align:-10px;margin-right:10px"><rect width="64" height="64" rx="15" fill="#0e131b"/><g fill="none" stroke="var(--ac,#22e4ff)" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5"><path d="M17.5 46.5a20.5 20.5 0 1 1 29 0"/><path d="M19 32h5l4-10 7 20 5-14 2 4h4"/></g><circle cx="32" cy="52" r="3" fill="var(--ac,#22e4ff)"/></svg>Drum Pad Studio</h1>
+<div class="card" id="pads"></div>
+<div class="card bar">
+<button id="play">Tocar</button>
+<button id="clear">Limpar batida</button>
+<label>Andamento <input type="range" id="bpm" min="60" max="180" value="100"> <output id="bv">100</output> BPM</label>
+<label>Volume <input type="range" id="vol" min="0" max="1" step=".05" value=".8"></label>
+</div>
+<div class="card" id="seq"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const names=['Bumbo','Caixa','Chimbal','Aberto','Palmas','Tom grave','Tom agudo','Cowbell'],keys='asdfjklç';
+let ctx,out,noise,timer,step=0,next=0,pat=names.map(()=>Array(16).fill(false)),cells=[],armed=false;
+function audio(){
+ if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();out=ctx.createGain();out.connect(ctx.destination);
+  noise=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+ out.gain.value=+$('vol').value;ctx.resume();
+}
+function env(t,dur,g){const a=ctx.createGain();a.gain.setValueAtTime(g,t);a.gain.exponentialRampToValueAtTime(.001,t+dur);a.connect(out);return a}
+function tone(t,f,end,dur,g,type='sine'){const o=ctx.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(end,t+dur);o.connect(env(t,dur,g));o.start(t);o.stop(t+dur)}
+function hiss(t,dur,g,f){const s=ctx.createBufferSource(),h=ctx.createBiquadFilter();s.buffer=noise;h.type='highpass';h.frequency.value=f;s.connect(h);h.connect(env(t,dur,g));s.start(t);s.stop(t+dur)}
+const kit=[
+ t=>tone(t,150,40,.35,1),
+ t=>{hiss(t,.18,.6,1500);tone(t,220,120,.1,.5,'triangle')},
+ t=>hiss(t,.05,.35,7000),
+ t=>hiss(t,.35,.3,6000),
+ t=>{[0,.015,.03].forEach(d=>hiss(t+d,.09,.4,1200))},
+ t=>tone(t,120,70,.3,.8),
+ t=>tone(t,220,130,.25,.7),
+ t=>{tone(t,800,790,.2,.2,'square');tone(t,540,535,.2,.2,'square')}
+];
+const pads=names.map((n,i)=>{
+ const b=document.createElement('button');b.className='pad';b.innerHTML=n+'<small>'+keys[i].toUpperCase()+'</small>';
+ b.onpointerdown=()=>hit(i);b.onclick=e=>{if(!e.detail)hit(i)};$('pads').append(b);return b});
+function flash(i){pads[i].classList.add('hit');setTimeout(()=>pads[i].classList.remove('hit'),110)}
+function hit(i){audio();kit[i](ctx.currentTime);flash(i)}
+onkeydown=e=>{const i=keys.indexOf(e.key.toLowerCase());if(i>=0&&!e.repeat&&!e.ctrlKey&&!e.metaKey)hit(i)};
+function save(){try{localStorage.setItem('beat',JSON.stringify(pat))}catch(e){}}
+try{const s=JSON.parse(localStorage.getItem('beat'));if(s)pat=s}catch(e){}
+names.forEach((n,r)=>{
+ const row=document.createElement('div');row.className='row';row.append(n);
+ cells[r]=pat[r].map((on,c)=>{const b=document.createElement('button');b.className='step';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',n+', passo '+(c+1));
+  b.onclick=()=>{pat[r][c]=!pat[r][c];b.setAttribute('aria-pressed',pat[r][c]);save()};row.append(b);return b});
+ $('seq').append(row)});
+function mark(s){cells.forEach(r=>r.forEach((b,c)=>b.classList.toggle('now',c===s)))}
+function tick(){
+ while(next<ctx.currentTime+.1){const s=step,t=next;
+  pat.forEach((r,i)=>{if(r[s])kit[i](t)});
+  setTimeout(()=>{if(timer){mark(s);pat.forEach((r,i)=>{if(r[s])flash(i)})}},(t-ctx.currentTime)*1000);
+  next+=15/+$('bpm').value;step=(s+1)%16}
+}
+$('play').onclick=()=>{
+ if(timer){clearInterval(timer);timer=null;mark(-1);$('play').textContent='Tocar'}
+ else{audio();step=0;next=ctx.currentTime+.05;timer=setInterval(tick,25);$('play').textContent='Parar'}
+};
+$('clear').onclick=()=>{pat.forEach((r,i)=>r.forEach((_,c)=>{r[c]=false;cells[i][c].setAttribute('aria-pressed',false)}));save()};
+$('bpm').oninput=()=>$('bv').textContent=$('bpm').value;
+$('vol').oninput=()=>{if(out)out.gain.value=+$('vol').value};
+</script>
+<script src="studio.js"></script>
+</body>
+</html>

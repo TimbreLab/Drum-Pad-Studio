@@ -66,9 +66,7 @@ dialog::backdrop{background:#000a}dialog label{display:flex;justify-content:spac
 dialog input[type=file]{max-width:220px}dialog .bar{margin:14px 0 0}dialog button{padding:8px 14px}
 #pick{display:none}#pick button{padding:6px 12px;border-left:8px solid var(--c)}#pick button[aria-pressed=true]{background:var(--c);color:var(--t)}
 body.studio main>:not(h1,nav,#pads,.tools,.transport,#pick){display:none}
-body.studio #pick{display:flex}body.studio #pads .pad.off{display:none}
-body.studio #pads:not(:has(.pad:not(.off)))::after{content:"Escolha abaixo os pads que quer usar.";grid-column:1/-1}
-body.studio main>p[role=status]{display:block}@media(pointer:coarse){
+body.studio #pick{display:flex}body.studio main>p[role=status]{display:block}@media(pointer:coarse){
 dialog label:has(#dk){display:none}
 dialog{width:min(460px,94vw);max-height:90vh;max-height:90dvh;overflow:auto;overscroll-behavior:contain}
 dialog label{flex-direction:column;align-items:stretch;gap:4px}
@@ -85,6 +83,32 @@ body{padding:12px 8px}h1 img{max-width:100%;height:auto}nav{flex-wrap:wrap}nav>*
 .card{padding:10px}#pads{gap:8px}
 .bar label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;width:100%}.bar label input[type=range]{flex:1}}
 @media(pointer:coarse) and (orientation:landscape){#pads .pad{aspect-ratio:auto;height:max(56px,calc((100vh - 150px)/4));height:max(56px,calc((100dvh - 150px)/4))}}
+#sbar{display:none}
+body.studio{padding:0;background:#1d2029;overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body.studio main{position:fixed;inset:0;max-width:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;touch-action:none;
+ padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+body.studio main>:not(#sbar,#pads){display:none!important}
+body.studio #sbar{display:flex;flex-direction:column;gap:8px;width:var(--side)}
+body.studio{--side:min(calc(100vw - 16px),calc(100vh - 152px));--side:min(calc(100vw - 16px),calc(100dvh - 152px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))}
+.sr{display:flex;gap:8px;align-items:center}
+#sbar button{min-width:52px;height:56px;padding:0 10px;background:#2b2f3b;border:0;border-radius:10px;font-size:18px}
+#sbar button[aria-pressed=true]{background:#e6f6ff;color:#001318}#sbar #sr[aria-pressed=true]{background:#ff4d5e;color:#fff}
+#sv{flex:1;min-width:0;height:44px}#sbanks button{flex:1}
+body.studio #pads{display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));grid-template-rows:repeat(var(--cols,4),minmax(0,1fr));gap:clamp(5px,1.4vmin,14px);width:var(--side);height:var(--side);margin:0;padding:0;background:none;border:0;box-shadow:none}
+body.studio #pads .pad{aspect-ratio:auto;height:auto!important;min-height:0;min-width:0;border:3px solid transparent;border-radius:10px;touch-action:none;overflow:hidden;font-size:clamp(11px,2.6vmin,20px);
+ background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--c) 85%,#fff),color-mix(in srgb,var(--c) 82%,#1d2029));box-shadow:0 2px 5px #0006;filter:saturate(.85);transition:transform .08s,filter .12s}
+body.studio #pads .pad small,body.studio #pads .pad.out{display:none}
+body.studio #pads .pad.hit{border-color:#fff6b0;filter:brightness(1.3);transform:scale(.97);box-shadow:0 0 28px var(--c);transition:none}
+body.studio.arm #pads .pad{border:3px dashed #fff}
+@media(orientation:landscape){body.studio main{flex-direction:row;gap:16px}
+ body.studio #sbar{width:200px;flex:none}
+ body.studio #sbar .sr{flex-wrap:wrap}#sbar .sr button{flex:1}
+ body.studio{--side:min(calc(100vh - 16px),calc(100vw - 232px));--side:min(calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),calc(100vw - 232px - env(safe-area-inset-left) - env(safe-area-inset-right)))}}
+#smenu button{min-height:52px;width:100%;margin-top:8px}#smenu input{width:100%;height:44px}
+#smenu #pick{margin:10px 0 0;padding:8px}#smenu #pick button{min-height:44px;width:auto;margin:0}
+body.studio #st:not(:empty){position:fixed;z-index:5;left:50%;bottom:12px;transform:translateX(-50%);max-width:92vw;background:#000e;padding:12px 18px;border-radius:10px;pointer-events:auto}
+#st a{color:var(--ac);display:inline-block;padding:8px}
+#smenu{max-height:90vh;max-height:90dvh;overflow:auto}#smenu #pick[hidden]{display:none}
 </style>
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTUiIGZpbGw9IiMwZTEzMWIiLz48ZyBmaWxsPSJub25lIiBzdHJva2U9IiMyMmU0ZmYiIHN0cm9rZS13aWR0aD0iMy41Ij48Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIyMyIvPjxyZWN0IHg9IjIwIiB5PSIyMCIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEwIiByeD0iMi41IiBzdHJva2Utd2lkdGg9IjMiLz48cmVjdCB4PSIzNCIgeT0iMjAiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxMCIgcng9IjIuNSIgc3Ryb2tlLXdpZHRoPSIzIiBmaWxsPSIjMjJlNGZmIi8+PHJlY3QgeD0iMjAiIHk9IjM0IiB3aWR0aD0iMTAiIGhlaWdodD0iMTAiIHJ4PSIyLjUiIHN0cm9rZS13aWR0aD0iMyIvPjxyZWN0IHg9IjM0IiB5PSIzNCIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEwIiByeD0iMi41IiBzdHJva2Utd2lkdGg9IjMiLz48L2c+PC9zdmc+">
 <link rel="manifest" href="manifest.webmanifest">
@@ -403,7 +427,7 @@ $('gr').addEventListener('change',()=>{$('pads').querySelectorAll('.alt').forEac
 
 onkeydown=e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||dlg.open||e.target.matches('input:not([type=range],[type=checkbox]),select'))return;
  if(e.key==='F2'){const p=all$().indexOf(document.activeElement);if(p>=0&&!studio())edit(p);return}
- const k=e.key.toLowerCase(),p=all$().findIndex((_,p)=>keyOf(p)===k&&(!studio()||chosen.includes(p)));if(p>=0)play(p)};
+ const k=e.key.toLowerCase(),p=all$().findIndex((_,p)=>keyOf(p)===k&&(!studio()||!all$()[p].classList.contains('out')));if(p>=0)play(p)};
 
 // Janela de edição
 const dlg=document.createElement('dialog');
@@ -471,6 +495,64 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
  b.hidden=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
  addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;b.hidden=false;help.textContent=''});
  addEventListener('appinstalled',()=>{b.hidden=true;help.textContent=''})}
+</script>
+<script>
+// Studio como instrumento: só interface, o áudio é o mesmo de antes
+{
+const main=document.querySelector('main'),st=$('st'),stHome=st.parentNode,pg=$('pads');
+const bar=document.createElement('div');bar.id='sbar';
+bar.innerHTML=`<div class="sr"><button id="sp" aria-label="Tocar ou parar">▶</button><button id="sr" aria-label="Gravar">●</button><input type="range" id="sv" min="0" max="1" step=".01" aria-label="Volume master"><button id="sl">Carregar</button><button id="sm" aria-label="Menu">☰</button></div><div class="sr" id="sbanks"></div>`;
+main.prepend(bar);
+const menu=document.createElement('dialog');menu.id='smenu';
+menu.innerHTML=`<strong tabindex="-1" autofocus>Menu</strong><button id="me">Editar um pad</button><label>Andamento <output id="mbv"></output></label><input type="range" id="mb" min="60" max="180" aria-label="Andamento"><button id="mp2">Montar meu banco ★</button><button id="mf">Tela cheia</button><button id="mo">Voltar ao editor</button><button id="mc">Fechar</button>`;
+document.body.append(menu);
+const pk2=$('pick');pk2.hidden=true;menu.append(pk2);
+let tab=chosen.length?4:0,arm=null,grade=null,target=0;
+const banks=['A','B','C','D','★'].map((n,k)=>{const b=btn(n,()=>{tab=k;show2()});$('sbanks').append(b);return b});
+function show2(){banks[4].hidden=!chosen.length;if(tab===4&&!chosen.length)tab=0;
+ banks.forEach((b,k)=>b.setAttribute('aria-pressed',k===tab));
+ all$().forEach((b,p)=>b.classList.toggle('out',studio()&&!(tab===4?chosen.includes(p):(p/16|0)===tab)));
+ pg.style.setProperty('--cols',tab===4&&chosen.length>16?Math.ceil(Math.sqrt(chosen.length)):4)}
+const r0=window.refresh;window.refresh=()=>{r0();show2()};
+const extra0=extra;extra=c=>{if(!studio())extra0(c)};
+const sync0=window.syncPicker;window.syncPicker=c=>{if(!studio())sync0(c)};
+
+const setArm=m=>{arm=m;document.body.classList.toggle('arm',!!m);$('sl').setAttribute('aria-pressed',m==='load');say(m?'Toque no pad que deseja '+(m==='load'?'carregar':'editar')+'.':'')};
+pg.addEventListener('pointerdown',e=>{if(arm&&studio())e.stopPropagation()},true);
+pg.addEventListener('click',e=>{const b=e.target.closest('.pad');if(!b||!arm||!studio())return;e.stopPropagation();
+ const p=all$().indexOf(b),m=arm;setArm(null);if(m==='edit')edit(p);else{target=p;file.click()}},true);
+const file=document.createElement('input');file.type='file';file.accept='audio/*';
+file.onchange=async()=>{const f=file.files[0],p=target;file.value='';if(!f)return;audio();
+ try{const b=await ctx.decodeAudioData(await f.arrayBuffer()),name=f.name.replace(/\.\w+$/,'').slice(0,14);
+  if(p<16){stop(p);cfg[p].file=f;buf[p]=b;cfg[p].name=name;keep(p);label(p)}
+  else{alts[p]={...info(p),name,src:p%16};put('alts',alts);altBuf[p]=b;if(adb)adb.transaction('s','readwrite').objectStore('s').put(f,p);refresh()}
+  say('Som carregado.')}catch(x){say('Arquivo de áudio não reconhecido.')}};
+
+$('sp').onclick=()=>$('play').click();$('sr').onclick=()=>$('rc').click();
+const state=()=>{$('sp').textContent=timer?'■':'▶';$('sp').setAttribute('aria-pressed',!!timer);$('sr').setAttribute('aria-pressed',!!rec)};
+$('play').addEventListener('click',()=>setTimeout(state));$('rc').addEventListener('click',()=>setTimeout(state));
+$('sv').value=$('vol').value;$('sv').oninput=()=>{$('vol').value=$('sv').value;$('vol').oninput()};
+$('sl').onclick=()=>setArm(arm==='load'?null:'load');
+$('sm').onclick=()=>{setArm(null);pk2.hidden=true;$('mb').value=$('bpm').value;$('mbv').textContent=$('bpm').value+' BPM';menu.showModal()};
+$('mb').oninput=()=>{$('bpm').value=$('mb').value;$('bpm').oninput();$('mbv').textContent=$('mb').value+' BPM'};
+$('me').onclick=()=>{menu.close();setArm('edit')};
+$('mp2').onclick=()=>{pk2.hidden=!pk2.hidden};
+pk2.addEventListener('click',()=>{tab=chosen.length?4:0;show2()});
+$('mf').onclick=()=>{menu.close();document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{})};
+$('mf').hidden=!document.documentElement.requestFullscreen;
+$('mc').onclick=()=>menu.close();
+$('mo').onclick=()=>{menu.close();location.hash='editor'};
+
+// Sem menu de contexto nem zoom por gesto durante a execução
+for(const ev of ['contextmenu','gesturestart','dblclick'])addEventListener(ev,e=>{if(studio())e.preventDefault()},{passive:false});
+let wait;new MutationObserver(()=>{clearTimeout(wait);if(studio()&&!st.querySelector('a'))wait=setTimeout(()=>{if(!arm)st.textContent=''},2500)}).observe(st,{childList:true});
+st.addEventListener('click',e=>{if(studio())setTimeout(()=>{st.textContent=''},e.target.matches('a')?500:0)});
+
+function mode(){const s=studio(),g=$('gr');
+ if(s){if(grade===null)grade=g.value;g.value='64';g.dispatchEvent(new Event('change'));document.body.append(st);state();$('sv').value=$('vol').value}
+ else{setArm(null);if(menu.open)menu.close();stHome.append(st);if(grade!==null){g.value=grade;grade=null;g.dispatchEvent(new Event('change'))}show2();show()}}
+addEventListener('hashchange',mode);if(studio())mode();
+}
 </script>
 </body>
 </html>

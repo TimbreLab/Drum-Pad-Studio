@@ -58,6 +58,16 @@ select,input:not([type]){font:inherit;background:var(--soft);color:var(--txt);bo
 .row>.step[aria-pressed=true]{background:var(--c);border-color:#fff}
 .row{color:var(--txt)}.row::before{content:none}
 .mix div{border:0;background:var(--c);color:var(--t,#001318)}.mix input{accent-color:var(--t,#001318)}
+nav{display:flex;gap:8px;margin:0 0 14px}nav a{color:var(--txt);text-decoration:none;padding:8px 18px;border:1px solid var(--line);border-radius:8px}
+nav a[aria-current=page]{background:var(--ac);border-color:var(--ac);color:var(--on)}
+#pads .pad{touch-action:manipulation;user-select:none;-webkit-user-select:none}
+dialog{background:#0e131b;color:var(--txt);border:1px solid var(--ac);border-radius:14px;padding:18px;width:min(380px,92vw)}
+dialog::backdrop{background:#000a}dialog label{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0}
+dialog input[type=file]{max-width:220px}dialog .bar{margin:14px 0 0}dialog button{padding:8px 14px}
+#pick{display:none}#pick button{padding:6px 12px;border-left:8px solid var(--c)}#pick button[aria-pressed=true]{background:var(--c);color:var(--t)}
+body.studio main>:not(h1,nav,#pads,.tools,.transport,#pick){display:none}
+body.studio #pick{display:flex}body.studio #pads .pad.off{display:none}
+body.studio #pads:not(:has(.pad:not(.off)))::after{content:"Escolha abaixo os pads que quer usar.";grid-column:1/-1}
 </style>
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTUiIGZpbGw9IiMwZTEzMWIiLz48cmVjdCB4PSI3IiB5PSI3IiB3aWR0aD0iMjMiIGhlaWdodD0iMjMiIHJ4PSI2IiBmaWxsPSIjZmY0ZDVlIi8+PHJlY3QgeD0iMzQiIHk9IjciIHdpZHRoPSIyMyIgaGVpZ2h0PSIyMyIgcng9IjYiIGZpbGw9IiNmZmMyMzMiLz48cmVjdCB4PSI3IiB5PSIzNCIgd2lkdGg9IjIzIiBoZWlnaHQ9IjIzIiByeD0iNiIgZmlsbD0iIzNkZGM4NCIvPjxyZWN0IHg9IjM0IiB5PSIzNCIgd2lkdGg9IjIzIiBoZWlnaHQ9IjIzIiByeD0iNiIgZmlsbD0iIzIyZTRmZiIvPjxwYXRoIGQ9Ik0xMSA0Nmg0bDMtNyA1IDE0IDMtN2g0IiBmaWxsPSJub25lIiBzdHJva2U9IiMwZTEzMWIiIHN0cm9rZS13aWR0aD0iMi41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4=">
 </head>
@@ -175,7 +185,7 @@ let prev;$('pv2').onclick=()=>{audio();const b=edited();if(!b)return say('Nada p
 $('ap').onclick=async()=>{audio();const b=edited(),i=sel;if(!b)return say('Nada para salvar.');stop(i);cfg[i].file=wav(b);await decode(i);keep(i);extra(cfg[i]);$('fi').value=$('fo').value=0;$('no').checked=$('re').checked=false;say('Edição salva.')};
 $('ex').onclick=()=>{const f=cfg[sel].file;if(!f)return say('Este pad não tem sample.');const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name||cfg[sel].name+'.wav';a.click()};
 const say=m=>$('st').textContent=m;
-const label=i=>{paint(pads[i],cfg[i].color);document.querySelectorAll('.alt').forEach((e,k)=>{if((k+16)%16===i)paint(e,cfg[i].color)});$('seq').children[i].style.setProperty('--c',cfg[i].color);pads[i].firstChild.textContent=cfg[i].name;$('seq').children[i].firstChild.textContent=cfg[i].name};
+const label=i=>{paint(pads[i],cfg[i].color);document.querySelectorAll('.alt').forEach((e,k)=>{if((k+16)%16===i)paint(e,cfg[i].color)});$('seq').children[i].style.setProperty('--c',cfg[i].color);pads[i].firstChild.textContent=cfg[i].name;$('seq').children[i].firstChild.textContent=cfg[i].name;window.refresh?.()};
 function show(){const c=cfg[sel];extra(c);$('pn').value=c.name;$('pv').value=c.vol;$('pp').value=c.pan;$('pr').value=c.rate;$('pm').checked=c.mute;$('pl').checked=c.loop;$('pc').value=c.color;window.syncPicker?.(c.color);$('ps').checked=c.solo;[['lp','lp'],['hp','hp'],['dr','drive'],['dl','delay'],['rv','rev']].forEach(([id,k])=>$(id).value=c[k])}
 const store=mode=>db.transaction('pads',mode).objectStore('pads');
 function keep(i){if(db)store('readwrite').put(cfg[i],i).onerror=()=>say('Não foi possível salvar.')}
@@ -190,10 +200,11 @@ function route(i){const c=cfg[i];if(!bus[i]){const n={g:ctx.createGain(),h:ctx.c
  return n.g}
 async function decode(i){const f=cfg[i].file;buf[i]=f?await ctx.decodeAudioData(await f.arrayBuffer()):null}
 function stop(i){if(live[i]){live[i].stop();live[i]=null}}
+const synths=kit.slice();
 kit.forEach((synth,i)=>kit[i]=(t,v=1)=>{
  const dest=route(i),g=ctx.createGain();g.gain.value=v;g.connect(dest);
  if(buf[i]){const s=ctx.createBufferSource();s.buffer=buf[i];s.playbackRate.value=cfg[i].rate*tune;s.loop=cfg[i].loop;s.connect(g);if(s.loop){stop(i);live[i]=s}s.start(t)}
- else{const master=out;out=g;synth(t);out=master}
+ else{const master=out,tn=tune;out=g;tune=tn*cfg[i].rate;synths[cfg[i].src??i](t);out=master;tune=tn}
 });
 window.hit=(i,v)=>{audio();if(i!==sel){sel=i;show()}if(live[i]){stop(i);return}kit[i](ctx.currentTime,v);flash(i)};
 $('pn').onchange=e=>{cfg[sel].name=e.target.value||names[sel];label(sel);keep(sel)};
@@ -343,6 +354,91 @@ $('wheel').onpointermove=e=>{if(e.buttons)at(e)};
 $('black').oninput=pick;
 syncPicker(cfg[sel].color);
 
+</script>
+<script>
+// Edição por 2 cliques e página Studio
+const synthNames=names.slice(),mult=[1,1.335,.75,2];
+const tecla=get('teclas',{}),alts=get('alts',{}),altBuf={};
+let chosen=get('studio',[]),adb;
+const studio=()=>document.body.classList.contains('studio');
+const all$=()=>[...$('pads').children];
+const keyOf=p=>tecla[p]??(p<16?keys[p]:'');
+const info=p=>{const i=p%16,a=alts[p]||{},c=cfg[i];return p<16?{name:c.name,color:c.color,src:c.src??i,rate:c.rate,vol:c.vol}
+ :{name:a.name??c.name,color:a.color??c.color,src:a.src??i,rate:a.rate??mult[p/16|0],vol:a.vol??1}};
+
+window.refresh=()=>{all$().forEach((b,p)=>{const d=info(p),s=document.createElement('small');paint(b,d.color);
+  s.textContent=keyOf(p).toUpperCase()||(p<16?'':['','B','C','D'][p/16|0]);b.replaceChildren(d.name,s);b.classList.toggle('off',!chosen.includes(p))});
+ $('pick').querySelectorAll('[data-p]').forEach(e=>e.remove());
+ all$().forEach((_,p)=>{const d=info(p),b=btn(d.name+(p<16?'':' '+['','B','C','D'][p/16|0]),()=>{chosen=chosen.includes(p)?chosen.filter(x=>x!==p):[...chosen,p];put('studio',chosen);refresh()});
+  b.dataset.p=p;paint(b,d.color);b.setAttribute('aria-pressed',chosen.includes(p));$('pick').append(b)})};
+
+function play(p){
+ if(p<16)return hit(p);
+ audio();const d=info(p),b=all$()[p];
+ if(altBuf[p]){const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=altBuf[p];s.playbackRate.value=d.rate;g.gain.value=d.vol;s.connect(g);g.connect(out);s.start()}
+ else{const tn=tune;tune=d.rate/cfg[d.src].rate;kit[d.src](ctx.currentTime,d.vol);tune=tn}
+ b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),110)}
+
+$('gr').addEventListener('change',()=>{$('pads').querySelectorAll('.alt').forEach(b=>{const p=all$().indexOf(b);b.onpointerdown=()=>play(p);b.onclick=e=>{if(!e.detail)play(p)}});refresh()});
+
+onkeydown=e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||dlg.open||e.target.matches('input:not([type=range],[type=checkbox]),select'))return;
+ if(e.key==='F2'){const p=all$().indexOf(document.activeElement);if(p>=0&&!studio())edit(p);return}
+ const k=e.key.toLowerCase(),p=all$().findIndex((_,p)=>keyOf(p)===k&&(!studio()||chosen.includes(p)));if(p>=0)play(p)};
+
+// Janela de edição
+const dlg=document.createElement('dialog');
+dlg.innerHTML=`<strong>Editar pad</strong>
+<label>Nome <input id="dn" size="16" maxlength="20"></label>
+<label>Tecla <input id="dk" size="4" readonly placeholder="aperte"></label>
+<label>Cor <input type="color" id="dc"></label>
+<label>Som <select id="ds"></select></label>
+<label>Ou importar <input type="file" id="df" accept="audio/*"></label>
+<label>Volume <input type="range" id="dv" min="0" max="1.5" step=".05"></label>
+<label>Tom <input type="range" id="dr2" min=".5" max="2" step=".005"></label>
+<div class="bar"><button id="dok">Salvar</button><button id="dx">Cancelar</button><button id="dz">Restaurar padrão</button></div><span id="de" role="status"></span>`;
+document.body.append(dlg);
+let cur2=0;
+function edit(p){cur2=p;const d=info(p),own=p<16?cfg[p].file:altBuf[p];
+ $('ds').replaceChildren(...(own?[new Option('Som importado','file')]:[]),...synthNames.map((n,i)=>new Option(n,i)));
+ $('ds').value=own?'file':d.src;$('dn').value=d.name;$('dk').value=keyOf(p).toUpperCase();$('dc').value=d.color;$('dv').value=d.vol;$('dr2').value=d.rate;$('df').value='';$('de').textContent='';dlg.showModal()}
+$('dk').onkeydown=e=>{if(['Tab','Escape','Enter'].includes(e.key))return;e.preventDefault();
+ if(['Backspace','Delete'].includes(e.key))$('dk').value='';else if(e.key.length===1&&e.key!==' ')$('dk').value=e.key.toUpperCase()};
+const altStore=m=>adb.transaction('s',m).objectStore('s');
+$('dok').onclick=async()=>{const p=cur2,f=$('df').files[0],v=$('ds').value,k=$('dk').value.toLowerCase();audio();
+ let novo;if(f)try{novo=await ctx.decodeAudioData(await f.arrayBuffer())}catch(x){$('de').textContent='Arquivo de áudio não reconhecido.';return}
+ if(k)for(let q=0;q<64;q++)if(q!==p&&keyOf(q)===k)tecla[q]='';
+ tecla[p]=k;put('teclas',tecla);
+ const data={name:$('dn').value.trim()||synthNames[p%16],color:$('dc').value,vol:+$('dv').value,rate:+$('dr2').value};
+ if(p<16){stop(p);Object.assign(cfg[p],data);
+  if(f){cfg[p].file=f;buf[p]=novo}else if(v!=='file'){cfg[p].src=+v;cfg[p].file=null;buf[p]=null}
+  route(p);keep(p);label(p);if(sel===p)show()}
+ else{alts[p]=data;alts[p].src=v==='file'?p%16:+v;put('alts',alts);
+  if(f){altBuf[p]=novo;if(adb)altStore('readwrite').put(f,p)}else if(v!=='file'){delete altBuf[p];if(adb)altStore('readwrite').delete(p)}
+  refresh()}
+ dlg.close()};
+$('dx').onclick=()=>dlg.close();
+$('dz').onclick=()=>{const p=cur2,i=p%16;delete tecla[p];put('teclas',tecla);
+ if(p<16){stop(p);Object.assign(cfg[p],{name:synthNames[p],color:PAL[p],src:p,file:null,vol:1,rate:1});buf[p]=null;route(p);keep(p);label(p);if(sel===p)show()}
+ else{delete alts[p];delete altBuf[p];put('alts',alts);if(adb)altStore('readwrite').delete(p);refresh()}
+ audio();dlg.close()};
+
+// Dois cliques (ou dois toques) abrem a edição, fora do Studio
+let lastPad,lastAt=0;
+$('pads').addEventListener('pointerup',e=>{const b=e.target.closest('.pad');if(!b||studio())return;
+ if(b===lastPad&&e.timeStamp-lastAt<350){lastPad=null;edit(all$().indexOf(b))}else{lastPad=b;lastAt=e.timeStamp}});
+
+// Navegação e seleção do Studio
+const nav=document.createElement('nav');nav.innerHTML='<a href="#editor">Editar pads</a><a href="#studio">Studio</a>';
+document.querySelector('h1').after(nav);
+$('play').parentNode.classList.add('transport');tools.classList.add('tools');
+const chooser=document.createElement('div');chooser.id='pick';chooser.className='card bar';
+chooser.append('Pads em uso:',btn('Todos',()=>{chosen=all$().map((_,p)=>p);put('studio',chosen);refresh()}),btn('Nenhum',()=>{chosen=[];put('studio',chosen);refresh()}));
+$('pads').after(chooser);
+function view(){const s=location.hash==='#studio';document.body.classList.toggle('studio',s);
+ [...nav.children].forEach((a,i)=>i===+s?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
+addEventListener('hashchange',view);view();refresh();
+try{const o=indexedDB.open('dps-pads',1);o.onupgradeneeded=()=>o.result.createObjectStore('s');
+ o.onsuccess=()=>{adb=o.result;altStore('readonly').openCursor().onsuccess=e=>{const c=e.target.result;if(!c)return;const k=c.key,f=c.value;audio();f.arrayBuffer().then(a=>ctx.decodeAudioData(a)).then(b=>altBuf[k]=b).catch(()=>{});c.continue()}}}catch(e){}
 </script>
 </body>
 </html>

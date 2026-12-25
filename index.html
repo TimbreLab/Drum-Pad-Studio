@@ -104,7 +104,7 @@ body.studio #sbar{display:flex;flex-direction:column;gap:8px;flex:none}
 #sbar button{flex:none;min-width:52px;height:52px;padding:0 10px;background:#2b2f3b;border:0;border-radius:10px;font-size:18px}
 #sbar button[aria-pressed=true]{background:#e6f6ff;color:#001318}#sbar #sr[aria-pressed=true]{background:#ff4d5e;color:#fff}
 #pads .pad.on,#setup .page button.on{outline:5px solid #fff;outline-offset:-8px;animation:on 2s ease-in-out infinite}@keyframes on{50%{filter:brightness(1.35)}}
-#sbar #ps3{background:#ff4d5e;color:#fff;font-weight:700}#sbar #ps3[hidden]{display:none}
+#sbar #ps3{background:#ff4d5e;color:#fff;font-weight:700}#sbar #ps3[hidden],#sbar #sbanks[hidden]{display:none}
 #sv{flex:1;min-width:0;width:40px;height:44px}
 #sbanks{overflow-x:auto;touch-action:pan-x}#sbar #sbanks button{flex:1 0 52px;height:48px}
 body.studio #pads{display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));grid-template-rows:repeat(var(--rows,4),minmax(0,1fr));gap:clamp(6px,1.6vmin,14px);flex:1;min-height:0;min-width:0;width:100%;margin:0;padding:0;background:none;border:0;box-shadow:none}
@@ -143,7 +143,7 @@ body.studio #st:not(:empty){position:fixed;z-index:5;left:50%;bottom:12px;transf
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const names=['Bumbo','Caixa','Aro','Chimbal','Aberto','Palmas','Tom grave','Tom médio','Surdo','Shaker','Meia-lua','Condução','Prato','Swell','Estalo','Bumbo grande'],keys='asdfjklçqweruiop';
+const names=['Crash','Condução','Subida','Caixa','Aro','Palmas','Tom 1','Tom 2','Surdo','Bumbo','Impacto','Shaker','Chimbal','Aberto','Caixa seca','Meia-lua'],keys='asdfjklçqweruiop';
 let tune=1,ctx,out,noise,timer,step=0,next=0,pat=names.map(()=>Array(32).fill(false)),cells=[],armed=false;
 function audio(){
  if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();out=ctx.createGain();out.connect(ctx.destination);
@@ -155,25 +155,35 @@ function tone(t,f,end,dur,g,type='sine'){const o=ctx.createOscillator();o.type=t
 function hiss(t,dur,g,f){const s=ctx.createBufferSource(),h=ctx.createBiquadFilter();s.buffer=noise;s.playbackRate.value=tune;h.type='highpass';h.frequency.value=f;s.connect(h);h.connect(env(t,dur,g));s.start(t);s.stop(t+dur)}
 function swell(t,dur,g,f){const s=ctx.createBufferSource(),h=ctx.createBiquadFilter(),a=ctx.createGain();s.buffer=noise;s.loop=true;s.playbackRate.value=tune;h.type='highpass';h.frequency.value=f;
  a.gain.setValueAtTime(.001,t);a.gain.exponentialRampToValueAtTime(g,t+dur);a.gain.exponentialRampToValueAtTime(.001,t+dur+.6);s.connect(h);h.connect(a);a.connect(out);s.start(t);s.stop(t+dur+.6)}
+// prato: ruído + parciais metálicas, com cauda longa
+function metal(t,dur,g,fs,hp){const h=ctx.createBiquadFilter(),a=env(t,dur,g);h.type='highpass';h.frequency.value=hp;h.connect(a);
+ for(const f of fs){const o=ctx.createOscillator();o.type='square';o.frequency.value=f*tune;o.connect(h);o.start(t);o.stop(t+dur)}}
+const CYM=[317,465,587,733,911,1217];
 const kit=[
- t=>tone(t,110,42,.45,1),
- t=>{hiss(t,.3,.45,1300);tone(t,190,140,.16,.5,'triangle')},
- t=>{tone(t,1700,1500,.05,.3,'triangle');tone(t,420,400,.05,.3)},
+ t=>{hiss(t,2.4,.4,2500);metal(t,1.8,.035,CYM,3000);hiss(t,.12,.3,800)},
+ t=>{hiss(t,4.5,.34,1200);metal(t,3.5,.035,CYM.map(f=>f*.87),1800);hiss(t,1.2,.2,500)},
+ t=>[[4520,.09,2.2],[6750,.07,1.8],[10990,.04,1.4],[2260,.05,2]].forEach(([f,g,d])=>tone(t,f,f,d,g)),
+ t=>{hiss(t,.38,.55,1100);tone(t,210,150,.2,.6,'triangle');hiss(t,.07,.3,4000)},
+ t=>{[0,.011,.024,.037].forEach(d=>hiss(t+d,.16,.3,1000))},
+ t=>{tone(t,210,135,.55,.85);hiss(t,.05,.12,1500)},
+ t=>{tone(t,140,88,.7,.95);hiss(t,.05,.12,900)},
+ t=>{tone(t,100,62,1,1);hiss(t,.07,.14,600)},
+ t=>swell(t,1.8,.45,1800),
+ t=>{tone(t,85,52,.07,.6);tone(t,73,51,.75,1);tone(t,160,52,.09,.5,'triangle');hiss(t,.015,.15,2500)},
+ t=>{tone(t,62,36,1.8,1);tone(t,120,45,.12,.5,'triangle')},
+ t=>{tone(t,1700,1500,.05,.35,'triangle');tone(t,420,400,.06,.35)},
  t=>hiss(t,.05,.22,8000),
  t=>hiss(t,.45,.22,6500),
- t=>{[0,.012,.026].forEach(d=>hiss(t+d,.14,.3,1100))},
- t=>tone(t,110,68,.6,.85),
- t=>tone(t,165,100,.5,.75),
- t=>{tone(t,85,52,.8,.9);hiss(t,.08,.15,900)},
  t=>hiss(t,.11,.2,5000),
- t=>{[0,.05].forEach(d=>hiss(t+d,.09,.2,7500));tone(t,5200,5150,.12,.04,'square')},
- t=>{tone(t,3150,3140,.9,.05,'square');tone(t,4720,4710,.7,.03,'square');hiss(t,.5,.1,7000)},
- t=>hiss(t,2.8,.35,3500),
- t=>swell(t,2.2,.35,3000),
- t=>tone(t,2300,1800,.035,.5,'triangle'),
- t=>{tone(t,75,30,1.4,1);hiss(t,.25,.12,200)}
+ t=>{[0,.05].forEach(d=>hiss(t+d,.09,.2,7500));tone(t,5200,5150,.12,.04,'square')}
 ];
-const PAL=['#ff4d5e','#ff8a3d','#ffc233','#e8f043','#8ee84a','#3ddc84','#2ee6c5','#22e4ff','#3fa9ff','#5b7cff','#8b6bff','#b95cff','#e64fe0','#ff4fa8','#ff7b86','#c9d6e8'];
+// Gravações reais (VCSL, CC0); o som sintetizado acima fica de reserva se o arquivo não carregar
+const fab=[];
+const ORDER=[0,1,8,3,11,4,5,6,7,9,10,14,12,13,3,15];kit.splice(0,16,...ORDER.map(i=>kit[i]));
+kit.forEach((synth,i)=>{kit[i]=t=>{if(!fab[i])return synth(t);const s=ctx.createBufferSource();s.buffer=fab[i];s.playbackRate.value=tune;s.connect(out);s.start(t)};
+ fetch('samples/'+i+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new OfflineAudioContext(2,1,44100).decodeAudioData(a)).then(b=>fab[i]=b).catch(()=>{})});
+const G='#9be22d',R='#b915f0',L='#ffa42a',PAL=[G,G,G,R,R,R,R,R,R,L,L,L,'#c9d6e8','#c9d6e8','#c9d6e8','#c9d6e8'];
+const RAIN=['#ff4d5e','#ff8a3d','#ffc233','#e8f043','#8ee84a','#3ddc84','#2ee6c5','#22e4ff','#3fa9ff','#5b7cff','#8b6bff','#b95cff'];
 const ink=c=>{const n=parseInt(c.slice(1),16);return .3*(n>>16)+.59*(n>>8&255)+.11*(n&255)>110?'#001318':'#fff'};
 const paint=(e,c)=>{e.style.setProperty('--c',c);e.style.setProperty('--t',ink(c))};
 const pads=names.map((n,i)=>{
@@ -207,7 +217,7 @@ $('vol').oninput=()=>{if(out)out.gain.value=+$('vol').value};
 <script src="https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.0/lame.min.js"></script>
 <script>
 // Ajustes por pad, importação de samples, MIDI e gravação em WAV
-const REV=[.08,.4,.35,.1,.15,.45,.3,.3,.25,.12,.15,.2,.25,.3,.4,.3];
+const REV=[0,0,0,.05,0,0,0,0,0,0,0,0,0,0,0,0];
 const cfg=names.map((n,i)=>({name:n,vol:1,pan:0,rate:1,mute:false,loop:false,file:null,solo:false,color:PAL[i],lp:20000,hp:20,drive:0,delay:0,rev:REV[i]}));
 const buf=[],bus=[],live=[];let sel=0,db,rec;
 const card=document.createElement('div');card.className='card bar';
@@ -427,7 +437,7 @@ const keyOf=p=>tecla[p]??(p<16?keys[p]:'');
 const TONS=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 const FX=[['Subida','Sinos','Harpa','Impacto'],['Descida','Sino grave','Harpa menor','Sub grave'],['Swell longo','Sino alto','Chuva','Vento']];
 const isPad=p=>p>=16&&p%16<12;
-const base=p=>{const b=(p/16|0)-1,i=p%16;return{name:i<12?'Pad '+TONS[i]+['','m',' ✨'][b]:FX[b][i-12],color:i<12?PAL[i]:'#c9d6e8',src:isPad(p)?'pad':'fx',rate:1,vol:1}};
+const base=p=>{const b=(p/16|0)-1,i=p%16;return{name:i<12?'Pad '+TONS[i]+['','m',' ✨'][b]:FX[b][i-12],color:i<12?RAIN[i]:'#c9d6e8',src:isPad(p)?'pad':'fx',rate:1,vol:1}};
 const info=p=>{const c=cfg[p%16],a=alts[p]||{};if(p<16)return{name:c.name,color:c.color,src:c.src??p,rate:c.rate,vol:c.vol,rev:c.rev};
  const d=base(p);return{name:a.name??d.name,color:a.color??d.color,src:a.src??d.src,rate:a.rate??1,vol:a.vol??1,rev:a.rev??(d.src==='pad'?.8:.5)}};
 
@@ -569,9 +579,9 @@ let tab=0,arm=null,grade=null,target=0;
 // Montagem do Studio: quais pads, em que ordem e quantos por tela
 const ALL=[...Array(64).keys()],SIZES={4:[2,2],6:[2,3],9:[3,3],12:[3,4],16:[4,4]};
 const valid=a=>Array.isArray(a)?[...new Set(a.filter(p=>Number.isInteger(p)&&p>=0&&p<64))]:[];
-let layout=valid(get('layout',null)),per=get('per',16),pick2=null,swap=false;
-if(!layout.length)layout=chosen.length?valid(chosen):[...ALL.slice(16),...ALL.slice(0,16)];
-if(!SIZES[per])per=16;
+let layout=valid(get('layout',null)),per=get('per',12),pick2=null,swap=false;
+if(!layout.length)layout=chosen.length?valid(chosen):ALL.slice(0,12);
+if(!SIZES[per])per=12;
 const hist=[];
 const pname=p=>info(p).name;
 const commit=(l,n=per)=>{hist.push([layout,per]);layout=l;per=n;put('layout',layout);put('per',per);tab=0;render()};
@@ -585,7 +595,8 @@ setup.innerHTML=`<div class="card"><h2>Montar Studio</h2><h3>Pads por tela (meno
 <div id="dock"><button id="open">Abrir Studio ampliado ▶</button></div></div>`;
 main.append(setup);
 Object.keys(SIZES).forEach(n=>{const b=btn(n,()=>commit(layout,+n));b.dataset.n=n;$('sz').append(b)});
-[['Bateria',0],['Pads maiores',16],['Pads menores',32],['Pads brilhantes',48]].forEach(([t,o])=>$('pre').append(btn(t,()=>{pick2=null;commit(ALL.slice(o,o+16))})));
+[['Bateria (16)',0],['Pads maiores',16],['Pads menores',32],['Pads brilhantes',48]].forEach(([t,o])=>$('pre').append(btn(t,()=>{pick2=null;commit(ALL.slice(o,o+16))})));
+$('pre').prepend(btn('Kit Worship 12',()=>{pick2=null;commit(ALL.slice(0,12),12)}));
 $('pre').append(btn('Todos (64)',()=>{pick2=null;commit(ALL.slice())}));
 function render(){if(!document.body.classList.contains('setup'))return;
  if(!layout.includes(pick2)){pick2=null;swap=false}
@@ -611,7 +622,7 @@ $('ab').onclick=()=>{const p=+$('ad').value;pick2=p;commit([...layout,p])};
 $('open').onclick=()=>{tab=0;if(matchMedia('(pointer:coarse)').matches&&!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{});location.hash='studio'};
 let banks=[];
 const wide=matchMedia('(orientation:landscape)');
-function show2(){const shown=layout.length?layout:ALL.slice(0,16),n=Math.ceil(shown.length/per);tab=Math.min(tab,n-1);
+function show2(){const shown=layout.length?layout:ALL.slice(0,12),n=Math.ceil(shown.length/per);tab=Math.min(tab,n-1);
  if(banks.length!==n){banks=Array.from({length:n},(_,k)=>{const b=btn(String(k+1),()=>{tab=k;show2()});b.setAttribute('aria-label','Página '+(k+1));return b});$('sbanks').replaceChildren(...banks)}
  $('sbanks').hidden=n<2;
  banks.forEach((b,k)=>b.setAttribute('aria-pressed',k===tab));

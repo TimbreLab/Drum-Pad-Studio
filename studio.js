@@ -1,5 +1,5 @@
 // Ajustes por pad, importação de samples, MIDI e gravação em WAV
-const cfg=names.map(n=>({name:n,vol:1,pan:0,rate:1,mute:false,loop:false,file:null,solo:false,color:'#253043',lp:20000,hp:20,drive:0,delay:0,rev:0}));
+const cfg=names.map((n,i)=>({name:n,vol:1,pan:0,rate:1,mute:false,loop:false,file:null,solo:false,color:PAL[i],lp:20000,hp:20,drive:0,delay:0,rev:0}));
 const buf=[],bus=[],live=[];let sel=0,db,rec;
 const card=document.createElement('div');card.className='card bar';
 card.innerHTML=`<label>Pad <input id="pn" size="10"></label><label>Importar som <input type="file" id="pf" accept=".wav,.mp3,.ogg,audio/*"></label>
@@ -37,8 +37,8 @@ let prev;$('pv2').onclick=()=>{audio();const b=edited();if(!b)return say('Nada p
 $('ap').onclick=async()=>{audio();const b=edited(),i=sel;if(!b)return say('Nada para salvar.');stop(i);cfg[i].file=wav(b);await decode(i);keep(i);extra(cfg[i]);$('fi').value=$('fo').value=0;$('no').checked=$('re').checked=false;say('Edição salva.')};
 $('ex').onclick=()=>{const f=cfg[sel].file;if(!f)return say('Este pad não tem sample.');const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name||cfg[sel].name+'.wav';a.click()};
 const say=m=>$('st').textContent=m;
-const label=i=>{pads[i].style.borderColor=cfg[i].color;pads[i].firstChild.textContent=cfg[i].name;$('seq').children[i].firstChild.textContent=cfg[i].name};
-function show(){const c=cfg[sel];extra(c);$('pn').value=c.name;$('pv').value=c.vol;$('pp').value=c.pan;$('pr').value=c.rate;$('pm').checked=c.mute;$('pl').checked=c.loop}
+const label=i=>{pads[i].style.setProperty('--c',cfg[i].color);$('seq').children[i].style.setProperty('--c',cfg[i].color);pads[i].firstChild.textContent=cfg[i].name;$('seq').children[i].firstChild.textContent=cfg[i].name};
+function show(){const c=cfg[sel];extra(c);$('pn').value=c.name;$('pv').value=c.vol;$('pp').value=c.pan;$('pr').value=c.rate;$('pm').checked=c.mute;$('pl').checked=c.loop;$('pc').value=c.color;$('ps').checked=c.solo;[['lp','lp'],['hp','hp'],['dr','drive'],['dl','delay'],['rv','rev']].forEach(([id,k])=>$(id).value=c[k])}
 const store=mode=>db.transaction('pads',mode).objectStore('pads');
 function keep(i){if(db)store('readwrite').put(cfg[i],i).onerror=()=>say('Não foi possível salvar.')}
 let fx;
@@ -54,7 +54,7 @@ async function decode(i){const f=cfg[i].file;buf[i]=f?await ctx.decodeAudioData(
 function stop(i){if(live[i]){live[i].stop();live[i]=null}}
 kit.forEach((synth,i)=>kit[i]=(t,v=1)=>{
  const dest=route(i),g=ctx.createGain();g.gain.value=v;g.connect(dest);
- if(buf[i]){const s=ctx.createBufferSource();s.buffer=buf[i];s.playbackRate.value=cfg[i].rate;s.loop=cfg[i].loop;s.connect(g);if(s.loop){stop(i);live[i]=s}s.start(t)}
+ if(buf[i]){const s=ctx.createBufferSource();s.buffer=buf[i];s.playbackRate.value=cfg[i].rate*tune;s.loop=cfg[i].loop;s.connect(g);if(s.loop){stop(i);live[i]=s}s.start(t)}
  else{const master=out;out=g;synth(t);out=master}
 });
 window.hit=(i,v)=>{audio();if(i!==sel){sel=i;show()}if(live[i]){stop(i);return}kit[i](ctx.currentTime,v);flash(i)};
@@ -72,15 +72,15 @@ function wav(a){const ch=a.numberOfChannels,n=a.length*ch*2,v=new DataView(new A
 $('rc').onclick=()=>{
  if(rec){rec.stop();rec=null;$('rc').textContent='Gravar';return}
  audio();if(!window.MediaRecorder)return say('Este navegador não grava áudio.');
- const d=ctx.createMediaStreamDestination(),parts=[],master=out;master.connect(d);rec=new MediaRecorder(d.stream);
+ const d=ctx.createMediaStreamDestination(),parts=[],master=window.tap||out;master.connect(d);rec=new MediaRecorder(d.stream);
  rec.ondataavailable=e=>parts.push(e.data);
- rec.onstop=async()=>{master.disconnect(d);try{const a=document.createElement('a');a.href=URL.createObjectURL(wav(await ctx.decodeAudioData(await new Blob(parts).arrayBuffer())));a.download='gravacao.wav';a.textContent='Baixar gravação (WAV)';$('st').replaceChildren(a)}catch(x){say('Falha ao gerar o WAV.')}};
+ rec.onstop=async()=>{master.disconnect(d);try{const a=document.createElement('a');a.href=URL.createObjectURL(wav(await ctx.decodeAudioData(await new Blob(parts).arrayBuffer())));a.download='gravacao.wav';a.textContent='Baixar gravação (WAV)';$('st').replaceChildren(a);const m=window.toMp3?.(await ctx.decodeAudioData(await new Blob(parts).arrayBuffer()));if(m){const b=a.cloneNode();b.href=URL.createObjectURL(m);b.download='gravacao.mp3';b.textContent=' Baixar MP3';$('st').append(b)}}catch(x){say('Falha ao gerar o WAV.')}};
  rec.start();$('rc').textContent='Parar gravação';say('Gravando…')};
 $('mi').onclick=async()=>{try{const m=await navigator.requestMIDIAccess();
- const bind=()=>{const l=[...m.inputs.values()];l.forEach(d=>d.onmidimessage=({data:[s,n,v]})=>{const i=n-36;if((s&240)===144&&v&&i>=0&&i<16)hit(i,v/127)});say(l.length?'MIDI: '+l.map(d=>d.name).join(', '):'Nenhum controlador conectado.')};
+ const bind=()=>{const l=[...m.inputs.values()];l.forEach(d=>d.onmidimessage=({data:[s,n,v]})=>{const i=midiPad(n);if((s&240)===144&&v&&i>=0&&i<16)hit(i,v/127)});say(l.length?'MIDI: '+l.map(d=>d.name).join(', '):'Nenhum controlador conectado.')};
  m.onstatechange=bind;bind()}catch(x){say('MIDI indisponível neste navegador.')}};
 show();
 try{const open=indexedDB.open('drum-pad-studio',1);open.onupgradeneeded=()=>open.result.createObjectStore('pads');
- open.onsuccess=()=>{db=open.result;cfg.forEach((c,i)=>{store('readonly').get(i).onsuccess=async e=>{if(!e.target.result)return;Object.assign(c,e.target.result);label(i);if(i===sel)show();
+ open.onsuccess=()=>{db=open.result;cfg.forEach((c,i)=>{store('readonly').get(i).onsuccess=async e=>{if(!e.target.result)return;Object.assign(c,e.target.result);if(c.color==='#253043')c.color=PAL[i];label(i);if(i===sel)show();
   if(c.file){audio();try{await decode(i);if(i===sel)draw()}catch(x){say('Não foi possível abrir um som salvo.')}}}})}}catch(x){say('Armazenamento indisponível.')}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});

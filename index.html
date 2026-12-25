@@ -26,10 +26,12 @@ button:hover{border-color:var(--ac);box-shadow:0 0 14px color-mix(in srgb,var(--
 output{font-family:Orbitron,sans-serif}
 input[type=range]{accent-color:var(--ac);vertical-align:middle;width:120px}
 #seq{overflow-x:auto}
-.row{display:grid;grid-template-columns:68px repeat(16,minmax(24px,1fr));gap:3px;margin:3px 0;min-width:530px;align-items:center;font-size:13px;color:var(--mut)}
+.row{display:grid;grid-template-columns:68px repeat(var(--n,16),minmax(24px,1fr));gap:3px;margin:3px 0;min-width:530px;align-items:center;font-size:13px;color:var(--mut)}
 .step{height:28px;padding:0;border-radius:4px}
-.step:nth-child(4n+2){background:var(--line)}
+.step:nth-child(4n+1){background:var(--line)}
 .step[aria-pressed=true]{background:var(--ac);box-shadow:0 0 8px var(--ac)}
+.step:nth-child(n+17){display:none}.long .step{display:block}.long{--n:32}.long .row{min-width:950px}
+.pad.hit{filter:brightness(1.2)}
 .step.now{outline:2px solid var(--txt);outline-offset:-2px}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
@@ -48,8 +50,8 @@ input[type=range]{accent-color:var(--ac);vertical-align:middle;width:120px}
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const names=['Bumbo','Caixa','Chimbal','Aberto','Palmas','Tom grave','Tom agudo','Cowbell'],keys='asdfjklç';
-let ctx,out,noise,timer,step=0,next=0,pat=names.map(()=>Array(16).fill(false)),cells=[],armed=false;
+const names=['Bumbo','Caixa','Chimbal','Aberto','Palmas','Tom grave','Tom agudo','Cowbell','Bumbo 808','Aro','Shaker','Prato','Conga','Baixo','Synth','Laser'],keys='asdfjklçqweruiop';
+let ctx,out,noise,timer,step=0,next=0,pat=names.map(()=>Array(32).fill(false)),cells=[],armed=false;
 function audio(){
  if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();out=ctx.createGain();out.connect(ctx.destination);
   noise=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
@@ -66,7 +68,15 @@ const kit=[
  t=>{[0,.015,.03].forEach(d=>hiss(t+d,.09,.4,1200))},
  t=>tone(t,120,70,.3,.8),
  t=>tone(t,220,130,.25,.7),
- t=>{tone(t,800,790,.2,.2,'square');tone(t,540,535,.2,.2,'square')}
+ t=>{tone(t,800,790,.2,.2,'square');tone(t,540,535,.2,.2,'square')},
+ t=>tone(t,90,35,.9,1),
+ t=>tone(t,1700,1600,.04,.5,'square'),
+ t=>hiss(t,.09,.25,4500),
+ t=>hiss(t,1.3,.35,4000),
+ t=>tone(t,330,280,.18,.7),
+ t=>tone(t,65,64,.45,.6,'sawtooth'),
+ t=>[262,330,392].forEach(f=>tone(t,f,f,.4,.15,'sawtooth')),
+ t=>tone(t,2000,100,.3,.3,'square')
 ];
 const pads=names.map((n,i)=>{
  const b=document.createElement('button');b.className='pad';b.innerHTML=n+'<small>'+keys[i].toUpperCase()+'</small>';
@@ -75,7 +85,7 @@ function flash(i){pads[i].classList.add('hit');setTimeout(()=>pads[i].classList.
 function hit(i){audio();kit[i](ctx.currentTime);flash(i)}
 onkeydown=e=>{const i=keys.indexOf(e.key.toLowerCase());if(i>=0&&!e.repeat&&!e.ctrlKey&&!e.metaKey)hit(i)};
 function save(){try{localStorage.setItem('beat',JSON.stringify(pat))}catch(e){}}
-try{const s=JSON.parse(localStorage.getItem('beat'));if(s)pat=s}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('beat'));if(s)s.forEach((r,i)=>r.forEach((v,c)=>pat[i][c]=v))}catch(e){}
 names.forEach((n,r)=>{
  const row=document.createElement('div');row.className='row';row.append(n);
  cells[r]=pat[r].map((on,c)=>{const b=document.createElement('button');b.className='step';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',n+', passo '+(c+1));
@@ -83,10 +93,10 @@ names.forEach((n,r)=>{
  $('seq').append(row)});
 function mark(s){cells.forEach(r=>r.forEach((b,c)=>b.classList.toggle('now',c===s)))}
 function tick(){
- while(next<ctx.currentTime+.1){const s=step,t=next;
+ while(next<ctx.currentTime+.1){const s=step,t=next+(step%2?+($('sw')?.value||0)*15/+$('bpm').value:0);
   pat.forEach((r,i)=>{if(r[s])kit[i](t)});
   setTimeout(()=>{if(timer){mark(s);pat.forEach((r,i)=>{if(r[s])flash(i)})}},(t-ctx.currentTime)*1000);
-  next+=15/+$('bpm').value;step=(s+1)%16}
+  next+=15/+$('bpm').value;step=(s+1)%($('seq').classList.contains('long')?32:16)}
 }
 $('play').onclick=()=>{
  if(timer){clearInterval(timer);timer=null;mark(-1);$('play').textContent='Tocar'}

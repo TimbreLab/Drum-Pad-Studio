@@ -68,12 +68,15 @@ dialog input[type=file]{max-width:220px}dialog .bar{margin:14px 0 0}dialog butto
 body.studio main>:not(h1,nav,#pads,.tools,.transport,#pick){display:none}
 body.studio #pick{display:flex}body.studio #pads .pad.off{display:none}
 body.studio #pads:not(:has(.pad:not(.off)))::after{content:"Escolha abaixo os pads que quer usar.";grid-column:1/-1}
-</style>
-<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTUiIGZpbGw9IiMwZTEzMWIiLz48cmVjdCB4PSI3IiB5PSI3IiB3aWR0aD0iMjMiIGhlaWdodD0iMjMiIHJ4PSI2IiBmaWxsPSIjZmY0ZDVlIi8+PHJlY3QgeD0iMzQiIHk9IjciIHdpZHRoPSIyMyIgaGVpZ2h0PSIyMyIgcng9IjYiIGZpbGw9IiNmZmMyMzMiLz48cmVjdCB4PSI3IiB5PSIzNCIgd2lkdGg9IjIzIiBoZWlnaHQ9IjIzIiByeD0iNiIgZmlsbD0iIzNkZGM4NCIvPjxyZWN0IHg9IjM0IiB5PSIzNCIgd2lkdGg9IjIzIiBoZWlnaHQ9IjIzIiByeD0iNiIgZmlsbD0iIzIyZTRmZiIvPjxwYXRoIGQ9Ik0xMSA0Nmg0bDMtNyA1IDE0IDMtN2g0IiBmaWxsPSJub25lIiBzdHJva2U9IiMwZTEzMWIiIHN0cm9rZS13aWR0aD0iMi41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4=">
+body.studio main>p[role=status]{display:block}</style>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTUiIGZpbGw9IiMwZTEzMWIiLz48ZyBmaWxsPSJub25lIiBzdHJva2U9IiMyMmU0ZmYiIHN0cm9rZS13aWR0aD0iMy41Ij48Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIyMyIvPjxyZWN0IHg9IjIwIiB5PSIyMCIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEwIiByeD0iMi41IiBzdHJva2Utd2lkdGg9IjMiLz48cmVjdCB4PSIzNCIgeT0iMjAiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxMCIgcng9IjIuNSIgc3Ryb2tlLXdpZHRoPSIzIiBmaWxsPSIjMjJlNGZmIi8+PHJlY3QgeD0iMjAiIHk9IjM0IiB3aWR0aD0iMTAiIGhlaWdodD0iMTAiIHJ4PSIyLjUiIHN0cm9rZS13aWR0aD0iMyIvPjxyZWN0IHg9IjM0IiB5PSIzNCIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEwIiByeD0iMi41IiBzdHJva2Utd2lkdGg9IjMiLz48L2c+PC9zdmc+">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#07090d">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 </head>
 <body>
 <main>
-<h1><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMDAgNjQiPjxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE1IiBmaWxsPSIjMGUxMzFiIi8+PHJlY3QgeD0iNyIgeT0iNyIgd2lkdGg9IjIzIiBoZWlnaHQ9IjIzIiByeD0iNiIgZmlsbD0iI2ZmNGQ1ZSIvPjxyZWN0IHg9IjM0IiB5PSI3IiB3aWR0aD0iMjMiIGhlaWdodD0iMjMiIHJ4PSI2IiBmaWxsPSIjZmZjMjMzIi8+PHJlY3QgeD0iNyIgeT0iMzQiIHdpZHRoPSIyMyIgaGVpZ2h0PSIyMyIgcng9IjYiIGZpbGw9IiMzZGRjODQiLz48cmVjdCB4PSIzNCIgeT0iMzQiIHdpZHRoPSIyMyIgaGVpZ2h0PSIyMyIgcng9IjYiIGZpbGw9IiMyMmU0ZmYiLz48cGF0aCBkPSJNMTEgNDZoNGwzLTcgNSAxNCAzLTdoNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMGUxMzFiIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGcgZm9udC1mYW1pbHk9Ik9yYml0cm9uLFZlcmRhbmEsc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjcwMCI+PHRleHQgeD0iNzgiIHk9IjMzIiBmb250LXNpemU9IjI3IiBmaWxsPSIjZTZmNmZmIiB0ZXh0TGVuZ3RoPSIyMTIiPkRSVU0gUEFEPC90ZXh0Pjx0ZXh0IHg9Ijc5IiB5PSI1NSIgZm9udC1zaXplPSIxNSIgZmlsbD0iIzIyZTRmZiIgdGV4dExlbmd0aD0iMjEwIj5TIFQgVSBEIEkgTzwvdGV4dD48L2c+PC9zdmc+" alt="Drum Pad Studio" width="300" height="64"></h1>
+<h1><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMDAgNjQiPjxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE1IiBmaWxsPSIjMGUxMzFiIi8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMjJlNGZmIiBzdHJva2Utd2lkdGg9IjMuNSI+PGNpcmNsZSBjeD0iMzIiIGN5PSIzMiIgcj0iMjMiLz48cmVjdCB4PSIyMCIgeT0iMjAiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxMCIgcng9IjIuNSIgc3Ryb2tlLXdpZHRoPSIzIi8+PHJlY3QgeD0iMzQiIHk9IjIwIiB3aWR0aD0iMTAiIGhlaWdodD0iMTAiIHJ4PSIyLjUiIHN0cm9rZS13aWR0aD0iMyIgZmlsbD0iIzIyZTRmZiIvPjxyZWN0IHg9IjIwIiB5PSIzNCIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEwIiByeD0iMi41IiBzdHJva2Utd2lkdGg9IjMiLz48cmVjdCB4PSIzNCIgeT0iMzQiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxMCIgcng9IjIuNSIgc3Ryb2tlLXdpZHRoPSIzIi8+PC9nPjxnIGZvbnQtZmFtaWx5PSJPcmJpdHJvbixWZXJkYW5hLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI3MDAiPjx0ZXh0IHg9Ijc4IiB5PSIzMyIgZm9udC1zaXplPSIyNyIgZmlsbD0iI2U2ZjZmZiIgdGV4dExlbmd0aD0iMjEyIj5EUlVNIFBBRDwvdGV4dD48dGV4dCB4PSI3OSIgeT0iNTUiIGZvbnQtc2l6ZT0iMTUiIGZpbGw9IiMyMmU0ZmYiIHRleHRMZW5ndGg9IjIxMCI+UyBUIFUgRCBJIE88L3RleHQ+PC9nPjwvc3ZnPg==" alt="Drum Pad Studio" width="300" height="64"></h1>
 <div class="card" id="pads"></div>
 <div class="card bar">
 <button id="play">Tocar</button>
@@ -439,6 +442,18 @@ function view(){const s=location.hash==='#studio';document.body.classList.toggle
 addEventListener('hashchange',view);view();refresh();
 try{const o=indexedDB.open('dps-pads',1);o.onupgradeneeded=()=>o.result.createObjectStore('s');
  o.onsuccess=()=>{adb=o.result;altStore('readonly').openCursor().onsuccess=e=>{const c=e.target.result;if(!c)return;const k=c.key,f=c.value;audio();f.arrayBuffer().then(a=>ctx.decodeAudioData(a)).then(b=>altBuf[k]=b).catch(()=>{});c.continue()}}}catch(e){}
+</script>
+<script>
+// Instalação do app (PWA)
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+{let ask;const b=btn('Instalar app',async()=>{
+  if(ask){ask.prompt();await ask.userChoice;ask=null;return}
+  help.textContent=/iphone|ipad|ipod/i.test(navigator.userAgent)?'No iPhone ou iPad: toque em Compartilhar e depois em "Adicionar à Tela de Início".':'Abra o menu do navegador e escolha "Instalar app" ou "Adicionar à tela inicial".'});
+ const help=document.createElement('p');help.setAttribute('role','status');b.style.padding='8px 18px';
+ const nv=document.querySelector('nav');nv.append(b);nv.after(help);
+ b.hidden=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;b.hidden=false;help.textContent=''});
+ addEventListener('appinstalled',()=>{b.hidden=true;help.textContent=''})}
 </script>
 </body>
 </html>
